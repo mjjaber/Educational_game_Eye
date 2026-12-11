@@ -28,6 +28,7 @@
     <button class="icon-btn" id="homeBtn" title="Home">🏠</button>
     <div id="modeTitle"></div>
     <div class="tb-right">
+      <div class="lv" id="lvRing" title="Level"><span>Lv</span><b id="lvNum">1</b></div>
       <div class="pill stars" id="starPill">⭐ <b id="starCount">0</b></div>
       <button class="icon-btn" id="voiceBtn" title="Read aloud">🗣️</button>
       <button class="icon-btn" id="soundBtn" title="Sound">🔊</button>
@@ -38,14 +39,18 @@
   <section class="screen" id="s-home">
     <div class="hero">
       <h1 class="logo"><span class="l1">EYE</span><span class="l2">EXPLORER</span></h1>
-      <div class="bubble" id="homeBubble">Hi! I'm <b>Ivy</b> the eyeball! 👋 Tap me, then pick an adventure!</div>
+      <div class="bubble" id="homeBubble">I'm <b>Ivy</b>! Tap me! 👆</div>
     </div>
     <div class="cards">
-      <button class="card c1" data-go="explore"><i>🔬</i><b>Explore the Eye</b><small>Find all 9 secret parts!</small><em data-badge="explore">✅</em></button>
-      <button class="card c2" data-go="trip"><i>💡</i><b>Light Trip</b><small>Ride the light into your eye!</small><em data-badge="trip">✅</em></button>
-      <button class="card c3" data-go="blaster"><i>☀️</i><b>Sun Blaster</b><small>Zap the UV rays!</small><em data-badge="blaster">✅</em></button>
-      <button class="card c4" data-go="time"><i>⏳</i><b>Time Machine</b><small>Watch sun damage grow over the years</small><em data-badge="time">✅</em></button>
-      <button class="card c5" data-go="quiz"><i>❓</i><b>Eye Quiz</b><small>Win golden stars!</small><em data-badge="quiz">✅</em></button>
+      <button class="card c1" data-go="explore"><i>🔬</i><b>Explore</b><small>Find the eye parts</small><em data-badge="explore">✅</em><kbd>1</kbd></button>
+      <button class="card c2" data-go="trip"><i>💡</i><b>Light Trip</b><small>How we see</small><em data-badge="trip">✅</em><kbd>2</kbd></button>
+      <button class="card c3" data-go="blaster"><i>☀️</i><b>Sun Blaster</b><small>Zap UV rays!</small><em data-badge="blaster">✅</em><kbd>3</kbd></button>
+      <button class="card c4" data-go="time"><i>⏳</i><b>Time Machine</b><small>Sun over the years</small><em data-badge="time">✅</em><kbd>4</kbd></button>
+      <button class="card c6" data-go="clinic"><i>🩺</i><b>Eye Clinic</b><small>Be the doctor!</small><em data-badge="doctor">✅</em><kbd>5</kbd></button>
+      <button class="card c7" data-go="aid"><i>🚑</i><b>First Aid Hero</b><small>Keep eyes safe</small><em data-badge="aid">✅</em><kbd>6</kbd></button>
+      <button class="card c8" data-go="puzzle"><i>🧩</i><b>Build an Eye</b><small>Puzzle time</small><em data-badge="puzzle">✅</em><kbd>7</kbd></button>
+      <button class="card c5" data-go="quiz"><i>❓</i><b>Quiz</b><small>Win stars</small><em data-badge="quiz">✅</em><kbd>8</kbd></button>
+      <button class="card c9" data-go="prizes"><i>🎁</i><b>Prizes</b><small>Stickers & style</small><kbd>9</kbd></button>
     </div>
   </section>
 
@@ -54,7 +59,7 @@
     <div class="hud-top">
       <div class="pill big-pill">🔎 Found <b id="foundN">0</b>/9 parts</div>
     </div>
-    <div class="hint" id="exploreHint">Tap the glowing bubbles! 👆 Drag to spin the eye 🔄</div>
+    <div class="hint" id="exploreHint">👆 Tap a bubble · 🔄 Drag to spin</div>
     <div class="tools">
       <button class="btn big glow" id="cutBtn">✂️ Peek Inside!</button>
       <button class="btn" id="lightBtn">🌙 Lights off</button>
@@ -64,6 +69,7 @@
       <div class="ic-body">
         <h2 id="icName">Cornea</h2>
         <p id="icText"></p>
+        <button class="ic-gift" id="icGift">🎁 Fun fact!</button>
         <p class="ic-fun" id="icFun"></p>
       </div>
       <div class="ic-btns">
@@ -84,7 +90,7 @@
     <div class="overlay" id="tripChal">
       <div class="panel">
         <h2>⚡ Speed Challenge!</h2>
-        <p>Tap the parts in the order the light travels!</p>
+        <p>Tap in light order! <span class="chal-time">⏱ <b id="chalTime">0.0</b>s</span></p>
         <div class="chal-order" id="chalOrder"></div>
         <div class="chal-row" id="chalRow"></div>
       </div>
@@ -100,17 +106,17 @@
     </div>
     <div class="combo" id="combo"></div>
     <div class="level-banner" id="levelBanner"></div>
-    <div class="dnabox" id="blDnaBox"><div class="lbl">🧬 Eye-cell DNA · <b id="blBreaks">0</b> breaks</div></div>
+    <div class="dnabox" id="blDnaBox"><div class="lbl">🧬 DNA <b id="blBreaks">😄</b></div></div>
     <div class="powers" id="powers"></div>
     <button class="btn blink" id="blinkBtn">😑 BLINK!</button>
     <div class="overlay show" id="blStart">
       <div class="panel">
         <h2>☀️ Sun Blaster!</h2>
-        <p>Silly Sun is shooting invisible <b class="uv">UV rays</b> at Ivy! UV rays can hurt the <b>proteins</b> and <b>DNA</b> inside eyes.</p>
+        <p>Silly Sun shoots <b class="uv">UV rays</b>! They hurt eye <b>DNA</b> 🧬</p>
         <ul class="howto">
-          <li><span>👆</span> Tap the purple zaps!</li>
-          <li><span>😑</span> BLINK to block (or press Space)</li>
-          <li><span>🕶️🧢💧</span> Grab the power-ups!</li>
+          <li><span>👆</span> Tap the zaps ⚡</li>
+          <li><span>😑</span> Blink to block <kbd class="dk">Space</kbd></li>
+          <li><span>🕶️🧢🛠️</span> Grab power-ups</li>
         </ul>
         <button class="btn big go glow" id="blGo">GO! 🚀</button>
       </div>
@@ -120,7 +126,7 @@
         <h2 id="blEndTitle">Great job!</h2>
         <div class="end-stars" id="blEndStars"></div>
         <p id="blEndText"></p>
-        <p class="lesson">🌞 <b>Real life tip:</b> Never stare at the sun! Wear <b>sunglasses 🕶️</b> and a <b>hat 🧢</b> when it's sunny.</p>
+        <p class="lesson">🚫☀️👀 Never stare at the sun · 😎 + 🧢 = happy eyes</p>
         <div class="row">
           <button class="btn go big" id="blAgain">Play again 🔁</button>
           <button class="btn" data-go="time">⏳ See it over years</button>
@@ -144,18 +150,75 @@
       </div>
       <div class="tm-grid">
         <figure><canvas id="visionCv" width="400" height="260"></canvas><figcaption>👀 What you see</figcaption></figure>
-        <figure id="tmDnaBox"><figcaption>🧬 DNA breaks: <b id="tmBreaks">0</b></figcaption></figure>
+        <figure id="tmDnaBox"><figcaption>🧬 Stuck DNA spots: <b id="tmBreaks">0</b></figcaption></figure>
         <figure id="tmProtBox"><canvas id="protCv"></canvas><figcaption>🔬 Lens proteins</figcaption></figure>
       </div>
       <div class="meters">
         <div class="meter"><span>☁️ Cloudy lens</span><div class="bar"><i id="mCloud"></i></div></div>
-        <div class="meter"><span>🎬 Retina damage</span><div class="bar"><i id="mRet"></i></div></div>
+        <div class="meter"><span>🎬 Sun burn spot</span><div class="bar"><i id="mRet"></i></div></div>
       </div>
       <p class="tm-fact" id="tmFact"></p>
-      <div class="tm-row">
+      <button class="sun-pop" id="sunPop"><span class="sp-sun">☀️</span><span>SUNNY! Tap 🕶️</span><i></i></button>
+      <div class="tm-row tm-act">
         <button class="btn danger" id="stareBtn">⚠️ Stare at the sun <small>(pretend!)</small></button>
         <button class="btn small" id="tmReset">↺ Reset</button>
       </div>
+    </div>
+  </section>
+
+
+  <!-- ===== EYE CLINIC ===== -->
+  <section class="screen" id="s-clinic">
+    <div class="cl-tabs" id="clTabs"><button data-tab="lab" class="on">🔬 Look</button><button data-tab="doc">🩺 Be the Doctor</button></div>
+    <div class="cl-vision" id="clVisionBox"><canvas id="clVision" width="400" height="260"></canvas><span>👀 What they see</span></div>
+    <div class="cl-panel" id="clLab">
+      <div class="cl-groups" id="clGroups"></div>
+      <div class="cl-chips" id="clChips"></div>
+      <div class="cl-card" id="clCard">
+        <div class="cl-head"><i id="clE"></i><div><h3 id="clName"></h3><small id="clSci"></small></div><button class="icon-btn" id="clSay">🔊</button></div>
+        <p id="clWhat"></p>
+        <div class="cl-info-tabs" id="clInfoTabs"><button data-k="help">🏠 What helps</button><button data-k="feel">😣 Feels like</button><button data-k="doctor">🚨 Doctor!</button></div>
+        <div class="cl-more" id="clMore"></div>
+      </div>
+    </div>
+    <div class="cl-panel" id="clDoc" style="display:none">
+      <div class="doc-top"><span>🧑 Patient <b id="docN">1</b>/5</span><span>🔥 <b id="docStreak">0</b></span></div>
+      <div class="doc-say" id="docSay"></div>
+      <h3 class="doc-q" id="docQ"></h3>
+      <div class="doc-opts" id="docOpts"></div>
+    </div>
+    <div class="overlay" id="docEnd"><div class="panel"><h2>🩺 Super Doctor!</h2><div class="end-stars" id="docEndStars"></div><p>5 happy patients! 💖</p>
+      <div class="row"><button class="btn go big" id="docAgain">Again! 🔁</button><button class="btn" data-go="aid">🚑 First Aid</button></div></div></div>
+  </section>
+
+  <!-- ===== FIRST AID HERO ===== -->
+  <section class="screen" id="s-aid">
+    <div class="aid">
+      <div class="q-top"><span id="aidNum">1/6</span><div class="bar timer"><i id="aidTimer"></i></div><span>🔥 <b id="aidStreak">0</b></span></div>
+      <div class="aid-card" id="aidCard"><i id="aidE"></i><h2 id="aidS"></h2><div class="aid-stamp" id="aidStamp"></div></div>
+      <div class="aid-opts" id="aidOpts"></div>
+      <p class="aid-why" id="aidWhy"></p>
+    </div>
+    <div class="overlay" id="aidEnd"><div class="panel"><h2>🚑 Eye Hero!</h2><div class="end-stars" id="aidEndStars"></div><p>🙋 Always tell a grown-up when an eye gets hurt!</p>
+      <div class="row"><button class="btn go big" id="aidAgain">Again! 🔁</button><button class="btn" data-go="clinic">🩺 Clinic</button></div></div></div>
+  </section>
+
+  <!-- ===== BUILD AN EYE ===== -->
+  <section class="screen" id="s-puzzle">
+    <div class="hint pz-hint">🧩 Drag each part to its <b>?</b></div>
+    <div id="pzSlots"></div>
+    <div class="pz-chips" id="pzChips"></div>
+    <div id="pzGhost" class="pz-chip ghost"></div>
+    <div class="overlay" id="pzEnd"><div class="panel"><h2>🧩 You built an eye!</h2><div class="end-stars" id="pzEndStars"></div>
+      <div class="row"><button class="btn go big" id="pzAgain">Again! 🔁</button><button class="btn" data-go="explore">🔬 Explore it</button></div></div></div>
+  </section>
+
+  <!-- ===== PRIZES ===== -->
+  <section class="screen" id="s-prizes">
+    <div class="prize-panel">
+      <h3>👁️ Ivy’s eye color</h3><div class="swatches" id="irisRow"></div>
+      <h3>🎩 Ivy’s hat</h3><div class="swatches" id="hatRow"></div>
+      <h3>📒 Sticker book <span id="stickerCount"></span></h3><div class="stickers" id="stickerGrid"></div>
     </div>
   </section>
 
@@ -171,6 +234,14 @@
   </section>
 
   <div id="toast"></div>
+  <div class="overlay prize" id="prizeBox"><div class="pb-wrap">
+    <h2>🎁 Mystery Prize!</h2>
+    <div class="pb-box" id="pbBox">🎁</div>
+    <p id="pbHint"></p>
+    <div class="pb-result" id="pbResult"><div class="pb-e" id="pbE"></div><div class="rar" id="pbRare"></div><h3 id="pbName"></h3><p id="pbFact"></p><button class="btn go big" id="pbOk">Yay! 🎉</button></div>
+  </div></div>
+  <div class="level-up" id="levelUp"><div>⬆️ LEVEL <b id="luNum">2</b>!</div><small id="luUnlock"></small></div>
+  <div id="spot"></div>
 </div>
 
 <canvas id="fx"></canvas>
