@@ -1698,7 +1698,7 @@ modes.clinic = {
     $('#clLab').style.display = t === 'lab' ? '' : 'none'; $('#clDoc').style.display = t === 'doc' ? '' : 'none';
     if (!silent) sfx.click();
     if (t === 'lab') { this.show(this.cond || CONDITIONS[0], true); if (!silent) mascot.say(`Tap a button to see what happens to the eye!`); }
-    else this.startDoctor();
+    else { this.startDoctor(); if (!silent) mascot.say(`Find what’s wrong, Doctor ${playerName()}! 🩺`, { force: true }); }
   },
   renderGroups() {
     $('#clGroups').innerHTML = GROUPS.map((g) => `<button data-g="${g.id}" class="${g.id === this.group ? 'on' : ''}">${g.e} ${g.name}</button>`).join('');
@@ -1759,7 +1759,10 @@ modes.clinic = {
   },
   askDiagnosis() {
     const d = this.doc, c = d.cur;
-    const wrong = shuffle(CONDITIONS.filter((x) => x.id !== c.id)).slice(0, 2);
+    const ALIKE = [['black', 'hit', 'redspot'], ['pink', 'allergy', 'dry'], ['scratch', 'dust'], ['myopia', 'hyperopia', 'astig'], ['cataract', 'amd', 'glaucoma']];
+    const near = new Set(ALIKE.filter((g) => g.includes(c.id)).flat());
+    const pool = shuffle(CONDITIONS.filter((x) => x.id !== c.id && x.group !== c.group && !near.has(x.id)));
+    const wrong = []; for (const x of pool) { if (wrong.length < 2 && !wrong.some((w) => w.group === x.group)) wrong.push(x); }
     $('#docQ').textContent = '🔍 What is it?';
     $('#docOpts').innerHTML = shuffle([c, ...wrong]).map((x) => `<button class="btn" data-c="${x.id}"><i>${x.e}</i>${x.name}</button>`).join('');
     $$('#docOpts .btn').forEach((b) => (b.onclick = () => this.pickDiagnosis(b)));
@@ -1841,7 +1844,7 @@ const prizeBox = (() => {
     if (window.__qa && window.__qa.noPrize) return;
     if (gameBusy()) { setTimeout(open, 1500); return; } // never interrupt a running game
     if (busy) { queue++; return; }
-    busy = true; taps = 0; ov.classList.add('show'); res.classList.remove('show'); box.className = 'pb-box';
+    busy = true; taps = 0; ov.classList.add('show'); document.body.classList.add('prize-open'); res.classList.remove('show'); box.className = 'pb-box';
     $('#pbHint').textContent = 'Tap the box 3 times! 👆'; sfx.power(); haptic(30);
     mascot.say(`A prize box for ${playerName()}! Tap it! 🎁`, { force: true });
   }
@@ -1850,7 +1853,7 @@ const prizeBox = (() => {
     taps++; audio(); haptic(15 * taps);
     box.classList.remove('wig'); void box.offsetWidth; box.classList.add('wig', 'lv' + taps);
     tone(400 + taps * 220, 0.12, 'triangle', 0.14, 800 + taps * 300);
-    const r = box.getBoundingClientRect(); confetti(12 * taps, r.left + r.width / 2, r.top + r.height / 2);
+    const r = box.getBoundingClientRect(); confetti(6 * taps, r.left + r.width / 2, r.top + r.height / 2);
     $('#pbHint').textContent = taps === 1 ? 'Again! 💥' : 'One more!! 🤩';
     if (taps >= 3) reveal();
   }
@@ -1860,7 +1863,7 @@ const prizeBox = (() => {
     let pool = STICKERS.filter((x) => !owned[x.id] && x.r === rar);
     if (!pool.length) pool = STICKERS.filter((x) => !owned[x.id]);
     const st = pool.length ? pick(pool) : null;
-    box.classList.add('burst'); sfx.win(); confetti(90); $('#pbHint').textContent = '';
+    box.classList.add('burst'); sfx.win(); confetti(40); $('#pbHint').textContent = '';
     if (st) { owned[st.id] = 1; persist(); }
     else addStars(5);
     const rn = st ? ['', 'Cool!', 'RARE!', 'SUPER RARE!!'][st.r] : 'BONUS!';
@@ -1869,7 +1872,7 @@ const prizeBox = (() => {
     $('#pbFact').textContent = st && STICKER_FACTS[st.id] ? STICKER_FACTS[st.id] : 'You collected every sticker! WOW!';
     setTimeout(() => { res.classList.add('show'); speak((st ? `${rn} You got ${st.n}! ` : '') + $('#pbFact').textContent); }, 380);
   }
-  function close() { ov.classList.remove('show'); busy = false; sfx.click(); if (queue > 0) { queue--; setTimeout(open, 400); } }
+  function close() { ov.classList.remove('show'); document.body.classList.remove('prize-open'); busy = false; sfx.click(); if (queue > 0) { queue--; setTimeout(open, 400); } }
   box.addEventListener('pointerdown', tapBox);
   $('#pbOk').onclick = close;
   return { open };
@@ -2128,7 +2131,7 @@ modes.quiz = {
     $('#qScore').textContent = this.score;
     const ex = $('#qExplain'); ex.innerHTML = (ok ? '🎉 <b>Yes!</b> ' : '💡 <b>Almost!</b> ') + q.ex; ex.classList.add('show');
     speak((ok ? 'Yes! ' : 'Almost! ') + q.ex);
-    setTimeout(() => { const q = $('.quiz'); q.scrollTo({ top: q.scrollHeight, behavior: 'smooth' }); }, 60);
+    setTimeout(() => { $('#qNext').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, 60);
     if (ok && this.score % 2 === 0 && !MOBILE) setTimeout(() => mascot.cheer('praise'), 1600); else if (!ok && !MOBILE) mascot.say(`Now you know, ${playerName()}! 🧠`, { force: true, speak: false });
     $('#qNext').textContent = this.i === this.qs.length - 1 ? 'Finish 🏁' : 'Next ▶'; $('#qNext').classList.add('show');
   },

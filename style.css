@@ -524,3 +524,16 @@ body.ollie-off #mascot{opacity:0;pointer-events:none;transition:opacity .2s}
 #qNext.show{position:static}
 .infocard{transition-duration:.28s}
 #pbFact{font-size:20px}
+/* round-4 critic fixes */
+body.prize-open #fx{z-index:44}
+#qAns.locked .btn:not(.right):not(.wrong){opacity:.45;transform:scale(.94)}
+body[data-device="mobile"] #qAns.locked .btn{padding-top:6px;padding-bottom:6px}
+@media (orientation:portrait){
+  body[data-device="mobile"][data-mode="home"] .m-bubble{max-width:52vw;font-size:14px}
+  body[data-device="mobile"][data-mode="blaster"] #mascot{opacity:0;pointer-events:none}
+  body[data-device="mobile"][data-mode="puzzle"] #view{bottom:150px}
+}
+@media (orientation:landscape) and (min-aspect-ratio:5/4){
+  body[data-device="desktop"][data-mode="clinic"] .cl-vision{left:auto;top:auto;bottom:28px;right:max(5vw,calc((44vw - 420px) / 2));width:min(420px,34vw)}
+  body[data-device="desktop"][data-mode="clinic"] .cl-vision span{font-size:15px;padding:5px}
+}
