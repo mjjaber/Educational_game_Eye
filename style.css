@@ -537,3 +537,15 @@ body[data-device="mobile"] #qAns.locked .btn{padding-top:6px;padding-bottom:6px}
   body[data-device="desktop"][data-mode="clinic"] .cl-vision{left:auto;top:auto;bottom:28px;right:max(5vw,calc((44vw - 420px) / 2));width:min(420px,34vw)}
   body[data-device="desktop"][data-mode="clinic"] .cl-vision span{font-size:15px;padding:5px}
 }
+/* ---- round 5 fixes ---- */
+#prizeBox{position:fixed}
+@media (orientation:portrait),(max-aspect-ratio:5/4){
+  body[data-device="mobile"][data-mode="clinic"] .cl-vision{left:auto;right:6px;top:calc(46% - 50px);width:min(124px,32vw)}
+  body[data-device="mobile"][data-mode="clinic"] .cl-tabs{top:calc(58px + var(--safe-t));transform:translateX(-50%) scale(.85);transform-origin:50% 0}
+}
+body[data-device="mobile"] .pz-slot{width:54px;height:54px;font-size:24px}
+@media (orientation:landscape) and (min-aspect-ratio:5/4){
+  body[data-device="desktop"] .quiz{bottom:auto;max-height:calc(100% - 84px);overflow:auto}
+  body[data-device="desktop"] #qAns .btn{font-size:20px;padding:18px 10px}
+  body[data-device="desktop"] #qAns .btn i{font-size:46px}
+}

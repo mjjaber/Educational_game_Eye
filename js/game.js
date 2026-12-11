@@ -157,7 +157,8 @@ const mascot = (() => {
     clearInterval(typeT); clearTimeout(hideT);
     text.textContent = ''; bubble.classList.add('show'); el.classList.add('talk');
     const chars = [...msg]; let i = 0; curMsg = msg;
-    typeT = setInterval(() => { text.textContent += chars[i++] || ''; if (i >= chars.length) { clearInterval(typeT); el.classList.remove('talk'); } }, 24);
+    if (modeName !== 'home' || opts.instant) { text.textContent = msg; typeT = 0; setTimeout(() => el.classList.remove('talk'), 600); }
+    else typeT = setInterval(() => { text.textContent += chars[i++] || ''; if (i >= chars.length) { clearInterval(typeT); el.classList.remove('talk'); } }, 24);
     onNext = opts.next || null; el.classList.toggle('has-next', !!opts.next);
     if (opts.speak !== false) speak(msg);
     if (!opts.next) hideT = setTimeout(() => bubble.classList.remove('show'), opts.ms || Math.max(3200, msg.length * 75));
@@ -878,7 +879,7 @@ modes.home = {
     eye.root.position.y = Math.sin(time * 1.6) * 0.06;
     eye.root.rotation.z = Math.sin(time * 0.9) * 0.05;
     this.nextBlink -= dt; if (this.nextBlink < 0) { eye.blink(); this.nextBlink = rand(1.8, 4.5); }
-    if (MOBILE && eye.lookTarget) { homeLook.x *= 1 - Math.min(1, dt * 1.2); homeLook.y *= 1 - Math.min(1, dt * 1.2); eye.lookTarget.copy(homeLook); }
+    if (MOBILE && eye.lookTarget) { homeLook.x *= 1 - Math.min(1, dt * 3); homeLook.y *= 1 - Math.min(1, dt * 3); homeLook.z = 3; eye.lookTarget.copy(homeLook); }
   },
 };
 
@@ -963,7 +964,7 @@ modes.explore = {
     $('#exploreHint').style.display = 'none';
     eye.highlight = p.mats.map((k) => eye.mats[k]);
     $('#icEmoji').textContent = p.emoji; $('#icName').textContent = p.name; $('#icText').textContent = p.text; $('#icFun').textContent = p.fun;
-    const card = $('#infoCard'); card.classList.remove('show'); void card.offsetWidth; card.classList.add('show'); document.body.classList.add('card-open');
+    const card = $('#infoCard'); card.classList.remove('show'); void card.offsetWidth; card.classList.add('show'); this.cardT = performance.now(); document.body.classList.add('card-open');
     speak(p.name + '! ' + p.text);
     if (MOBILE) $('#exploreHint').style.display = 'none';
     if (p.inside && !this.open) this.toggleCut();
@@ -1698,7 +1699,7 @@ modes.clinic = {
     $('#clLab').style.display = t === 'lab' ? '' : 'none'; $('#clDoc').style.display = t === 'doc' ? '' : 'none';
     if (!silent) sfx.click();
     if (t === 'lab') { this.show(this.cond || CONDITIONS[0], true); if (!silent) mascot.say(`Tap a button to see what happens to the eye!`); }
-    else { this.startDoctor(); if (!silent) mascot.say(`Find what’s wrong, Doctor ${playerName()}! 🩺`, { force: true }); }
+    else { this.startDoctor(); if (!silent) { mascot.say(`Find what’s wrong, Doctor ${playerName()}! 🩺`, { force: true, speak: !MOBILE }); if (MOBILE) toast(`🩺 Find what’s wrong, Doctor ${playerName()}!`); } }
   },
   renderGroups() {
     $('#clGroups').innerHTML = GROUPS.map((g) => `<button data-g="${g.id}" class="${g.id === this.group ? 'on' : ''}">${g.e} ${g.name}</button>`).join('');
@@ -1761,7 +1762,9 @@ modes.clinic = {
     const d = this.doc, c = d.cur;
     const ALIKE = [['black', 'hit', 'redspot'], ['pink', 'allergy', 'dry'], ['scratch', 'dust'], ['myopia', 'hyperopia', 'astig'], ['cataract', 'amd', 'glaucoma']];
     const near = new Set(ALIKE.filter((g) => g.includes(c.id)).flat());
-    const pool = shuffle(CONDITIONS.filter((x) => x.id !== c.id && x.group !== c.group && !near.has(x.id)));
+    const red = (k) => Math.max(k.fx.pink || 0, k.fx.veins || 0, k.fx.patch || 0), wet = (k) => k.fx.tears || 0;
+    const looksSame = (x) => (red(c) > 0.3 && red(x) > 0.3) || (wet(c) > 0.5 && wet(x) > 0.5) || (c.fx.swell > 0.4 && x.fx.swell > 0.4);
+    const pool = shuffle(CONDITIONS.filter((x) => x.id !== c.id && x.group !== c.group && !near.has(x.id) && !looksSame(x)));
     const wrong = []; for (const x of pool) { if (wrong.length < 2 && !wrong.some((w) => w.group === x.group)) wrong.push(x); }
     $('#docQ').textContent = '🔍 What is it?';
     $('#docOpts').innerHTML = shuffle([c, ...wrong]).map((x) => `<button class="btn" data-c="${x.id}"><i>${x.e}</i>${x.name}</button>`).join('');
@@ -1836,6 +1839,7 @@ modes.clinic = {
 
 // ---------------------------------------------------------------- PRIZES: prize box, level-ups, sticker book, Ivy's wardrobe
 save.stickers = save.stickers || {}; save.look = save.look || { iris: 'blue', hat: 'none' };
+document.body.appendChild($('#prizeBox')); document.body.appendChild($('#levelUp'));
 const prizeBox = (() => {
   let taps = 0, busy = false, queue = 0;
   const ov = $('#prizeBox'), box = $('#pbBox'), res = $('#pbResult');
@@ -1853,7 +1857,7 @@ const prizeBox = (() => {
     taps++; audio(); haptic(15 * taps);
     box.classList.remove('wig'); void box.offsetWidth; box.classList.add('wig', 'lv' + taps);
     tone(400 + taps * 220, 0.12, 'triangle', 0.14, 800 + taps * 300);
-    const r = box.getBoundingClientRect(); confetti(6 * taps, r.left + r.width / 2, r.top + r.height / 2);
+    const r = box.getBoundingClientRect(); confetti((MOBILE ? 4 : 3) * taps, r.left + r.width / 2, r.top + r.height / 2);
     $('#pbHint').textContent = taps === 1 ? 'Again! 💥' : 'One more!! 🤩';
     if (taps >= 3) reveal();
   }
@@ -1863,7 +1867,7 @@ const prizeBox = (() => {
     let pool = STICKERS.filter((x) => !owned[x.id] && x.r === rar);
     if (!pool.length) pool = STICKERS.filter((x) => !owned[x.id]);
     const st = pool.length ? pick(pool) : null;
-    box.classList.add('burst'); sfx.win(); confetti(40); $('#pbHint').textContent = '';
+    box.classList.add('burst'); sfx.win(); confetti(MOBILE ? 30 : 20); $('#pbHint').textContent = '';
     if (st) { owned[st.id] = 1; persist(); }
     else addStars(5);
     const rn = st ? ['', 'Cool!', 'RARE!', 'SUPER RARE!!'][st.r] : 'BONUS!';
@@ -2024,7 +2028,7 @@ modes.puzzle = {
   },
   fit() {
     const aspect = viewRect.w / viewRect.h, tf = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-    const dist = Math.max(3.0 / (2 * tf), 3.9 / (2 * tf * aspect));
+    const dist = Math.max(3.0 / (2 * tf), (MOBILE ? 3.65 : 3.9) / (2 * tf * aspect));
     const dir = new THREE.Vector3(3.4, 0.6, 0.75).normalize();
     controls.target.set(-0.35, 0, -0.35); camera.position.copy(controls.target).addScaledVector(dir, dist); camera.lookAt(controls.target);
   },
@@ -2108,7 +2112,7 @@ const QUESTIONS = [
 ];
 modes.quiz = {
   enter() {
-    camera.position.set(0, 0, 4.4); controls.target.set(0, 0, 0); camera.lookAt(0, 0, 0);
+    this.fit();
     this.qs = shuffle(QUESTIONS).slice(0, 6); this.i = 0; this.score = 0; this.nextBlink = 2;
     this.show();
   },
@@ -2147,6 +2151,12 @@ modes.quiz = {
     this.i = this.qs.length; award('quiz', st);
     mascot.say(this.score >= 5 ? `${playerName()}, you’re an EYE GENIUS! 🏆` : `${this.score} right! Let’s play again! 💪`, { force: true });
   },
+  fit() {
+    const aspect = viewRect.w / viewRect.h, tf = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    const d = Math.max(4.4, 3.3 / (2 * tf * Math.min(1, aspect)), 3.1 / (2 * tf));
+    camera.position.set(0, 0.1, d); controls.target.set(0, 0.1, 0); camera.lookAt(controls.target);
+  },
+  resize() { this.fit(); },
   click() { if (this.i >= this.qs.length) this.enter(); else this.next(); },
   update(dt, time) {
     eye.root.position.y = Math.sin(time * 1.6) * 0.05;
@@ -2196,7 +2206,7 @@ $('#soundBtn').onclick = () => { muted = !muted; $('#soundBtn').textContent = mu
 $('#voiceBtn').onclick = () => { voiceOn = !voiceOn; $('#voiceBtn').classList.toggle('off', !voiceOn); if (!voiceOn) stopSpeak(); else { sfx.click(); speak('Hi! I will read things out loud for you!'); } };
 $('#cutBtn').onclick = () => modes.explore.toggleCut();
 $('#lightBtn').onclick = () => modes.explore.toggleLight();
-$('#icOk').onclick = () => modes.explore.confirm();
+$('#icOk').onclick = () => { if (performance.now() - (modes.explore.cardT || 0) < 350) return; modes.explore.confirm(); };
 $('#icSay').onclick = () => { const p = modes.explore.sel; if (p) speak(p.name + '! ' + p.text + ' ' + p.fun); };
 $('#tripNext').onclick = () => modes.trip.next();
 $('#tripBack').onclick = () => modes.trip.back();
