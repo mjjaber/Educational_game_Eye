@@ -22,7 +22,7 @@ const easeOutBack = (k) => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Ma
 // ---------------------------------------------------------------- save data
 let save = {};
 try { save = JSON.parse(localStorage.getItem('eyeExplorer') || '{}'); } catch (e) { save = {}; }
-save.stars = save.stars || 0; save.badges = save.badges || {}; save.best = save.best || 0;
+save.stars = save.stars || 0; save.badges = save.badges || {}; save.best = typeof save.best === 'number' ? save.best : 0;
 function persist() { try { localStorage.setItem('eyeExplorer', JSON.stringify(save)); } catch (e) {} }
 function refreshStars() {
   $('#starCount').textContent = save.stars;
@@ -137,7 +137,7 @@ const mascot = (() => {
   document.getElementById('ui').appendChild(el);
   const bubble = el.querySelector('#mBubble'), text = el.querySelector('#mText'), owl = el.querySelector('.m-owl');
   const pups = [...el.querySelectorAll('.m-pup')], lids = [...el.querySelectorAll('.m-lid')];
-  let hideT = 0, typeT = 0, lastSay = 0, onNext = null, idleT = 0;
+  let hideT = 0, typeT = 0, lastSay = 0, onNext = null, idleT = 0, curMsg = '';
   const N = () => playerName();
   const lines = {
     hello: [() => `Hi ${N()}! I’m Ollie the owl! 🦉 Let’s play!`],
@@ -156,7 +156,7 @@ const mascot = (() => {
     lastSay = now; idleT = 0;
     clearInterval(typeT); clearTimeout(hideT);
     text.textContent = ''; bubble.classList.add('show'); el.classList.add('talk');
-    const chars = [...msg]; let i = 0;
+    const chars = [...msg]; let i = 0; curMsg = msg;
     typeT = setInterval(() => { text.textContent += chars[i++] || ''; if (i >= chars.length) { clearInterval(typeT); el.classList.remove('talk'); } }, 24);
     onNext = opts.next || null; el.classList.toggle('has-next', !!opts.next);
     if (opts.speak !== false) speak(msg);
@@ -164,6 +164,7 @@ const mascot = (() => {
     el.classList.remove('hop'); void el.offsetWidth; el.classList.add('hop');
   }
   function cheer(kind = 'praise') { say(pickLine(lines[kind] ? kind : 'praise'), { force: true }); if (eye.root.visible) eye.react(kind === 'oops' ? 'sad' : 'happy'); }
+  bubble.addEventListener('click', () => { if (typeT) { clearInterval(typeT); typeT = 0; text.textContent = curMsg; el.classList.remove('talk'); } });
   el.querySelector('#mNext').onclick = (e) => { e.stopPropagation(); audio(); sfx.click(); const f = onNext; onNext = null; el.classList.remove('has-next'); bubble.classList.remove('show'); if (f) f(); };
   owl.addEventListener('click', () => { audio(); if (onNext) return; sfx.boing(); el.classList.add('spin'); setTimeout(() => el.classList.remove('spin'), 700); say(pickLine('jokes'), { force: true }); });
   // blinking + eyes follow the pointer (desktop) or wander (mobile)
@@ -179,7 +180,7 @@ const mascot = (() => {
     pups.forEach((p) => p.setAttribute('transform', `translate(${look.x.toFixed(1)},${look.y.toFixed(1)})`));
     const bl = (time % 3.7) < 0.14 ? 38 : 0; lids.forEach((l) => l.setAttribute('height', bl));
     idleT += dt;
-    if (idleT > 22 && !onNext) { idleT = 0; say(pickLine('idle')); }
+    if (idleT > 45 && !onNext && modeName === 'home') { idleT = 0; say(pickLine('idle')); }
   }
   return { say, cheer, tick, el, line: pickLine, hide: () => bubble.classList.remove('show') };
 })();
@@ -998,7 +999,8 @@ modes.explore = {
   update(dt, time) {
     for (const p of PARTS) {
       const show = !p.inside || this.open; p.sprite.visible = show;
-      const s = 0.2 + Math.sin(time * 4 + p.pos[1] * 5) * 0.015 + (this.sel === p ? 0.06 : 0);
+      const k = camera.position.distanceTo(controls.target) / 3.8 * (MOBILE ? 1.25 : 1);
+      const s = (0.2 + Math.sin(time * 4 + p.pos[1] * 5) * 0.015 + (this.sel === p ? 0.06 : 0)) * k;
       p.sprite.scale.setScalar(s);
       p.sprite.children[0].material.opacity = this.found.has(p.id) ? 0.12 : 0.28 + 0.18 * Math.sin(time * 5 + p.pos[2]);
     }
@@ -1116,7 +1118,7 @@ modes.trip = {
     this.chal = { order, i: 0, t: 0, miss: 0 };
     $('#chalTime').textContent = '0.0';
     $('#chalOrder').innerHTML = '';
-    $('#chalRow').innerHTML = shuffle(order).map((n) => `<button class="btn" data-n="${n}">${n}</button>`).join('');
+    $('#chalRow').innerHTML = shuffle(order).map((n) => { const e = n.split(' ').pop(), w = n.slice(0, -e.length - 1); return `<button class="btn chal-b" data-n="${n}"><i>${e}</i><small>${w}</small></button>`; }).join('');
     $('#tripChal').classList.add('show');
     mascot.say(`Go go go, ${playerName()}! Fast! ⚡`, { force: true, speak: false });
     speak('Tap the parts in light order!');
@@ -1131,7 +1133,7 @@ modes.trip = {
       if (c.i === c.order.length) {
         const secs = c.t, stars = secs < 10 && !c.miss ? 5 : secs < 20 ? 4 : 3;
         this.chal = null; sfx.win(); mascot.say(`${secs.toFixed(1)} seconds! ${secs < 10 ? 'Lightning fast' : 'Great job'}, ${playerName()}! ⚡`, { force: true });
-        const best = save.best || (save.best = {}); if (!best.trip || secs < best.trip) { best.trip = +secs.toFixed(1); persist(); }
+        if (!save.bestTrip || secs < save.bestTrip) { save.bestTrip = +secs.toFixed(1); persist(); }
         setTimeout(() => { $('#tripChal').classList.remove('show'); award('trip', stars); this.step = 0; this.show(); }, 1300);
       }
     } else { b.classList.remove('bad'); void b.offsetWidth; b.classList.add('bad'); sfx.wrong(); c.miss++; c.t += 2; haptic(40); floatText(b.getBoundingClientRect().left + 40, b.getBoundingClientRect().top, '+2s', '#ff8f8f'); }
@@ -1353,7 +1355,7 @@ modes.blaster = {
     const best = this.score > save.best; if (best) { save.best = this.score; persist(); }
     $('#blEndTitle').textContent = this.hp > 0 ? (st === 3 ? 'SUPER SUN BLASTER! 🏆' : 'You protected Ivy! 🎉') : 'Ivy needs a rest! 😴';
     $('#blEndStars').innerHTML = [0, 1, 2].map((i) => `<span>${i < st ? '⭐' : '☆'}</span>`).join('');
-    $('#blEndText').innerHTML = `⭐ <b>${this.score}</b>${best ? ' 🆕 Best!' : ` · best ${save.best}`}<br>🧬 DNA ${dnaFace(dna.breaks)} · ❤️ ${this.hp}%`;
+    $('#blEndText').innerHTML = `🎯 <b>${this.score}</b>${best ? ' 🆕 Best!' : ` · best ${save.best}`}<br>🧬 DNA ${dnaFace(dna.breaks)} · ❤️ ${this.hp}%`;
     $('#blEnd').classList.add('show');
     if (this.hp > 0) { sfx.win(); award('blaster', st, `+${st} ⭐`); mascot.cheer(st === 3 ? 'bigwin' : 'praise'); }
     else { sfx.wrong(); addStars(1); mascot.say(`Phew! Try again, ${playerName()}! Use 😑 and 🕶️! 💪`, { force: true }); }
@@ -1392,7 +1394,7 @@ modes.blaster = {
       r.obj.children[0].material.rotation = r.obj.material.rotation + Math.PI / 2;
       const dEye = p.distanceTo(eye.root.position);
       if (this.shield > 0 && dEye < 1.55) { this.zap(r, false); sfx.bounce(); const s = toScreen(p); floatText(s.x, s.y, 'Blocked! 🕶️', '#c7b8ff'); continue; }
-      if (eye.isClosed() && dEye < 1.3) { this.zap(r, false); const s = toScreen(p); floatText(s.x, s.y, 'Blink block! 😑', '#ffe36e'); continue; }
+      if (eye.isClosed() && dEye < 1.3) { this.zap(r, false); const s = toScreen(p); floatText(s.x, s.y, 'Quick rest! 😑', '#ffe36e'); continue; }
       if (r.t >= 1) this.hit(r);
       if (!this.running) return;
     }
@@ -1532,7 +1534,7 @@ modes.time = {
   },
   exit() { tm.grp.visible = false; this.playing = false; $('#sunPop').classList.remove('show'); },
   setHabit(h, silent) {
-    this.habit = h; if (!silent) { this.playing = false; $('#playTime').textContent = '▶ Play the years'; $('#sunPop').classList.remove('show'); if (this.game) this.game.pop = 0; } $$('#habit button').forEach((b) => b.classList.toggle('on', b.dataset.h === h));
+    this.habit = h; this.stareFresh = false; if (!silent) { this.playing = false; $('#playTime').textContent = '▶ Play the years'; $('#sunPop').classList.remove('show'); if (this.game) this.game.pop = 0; } $$('#habit button').forEach((b) => b.classList.toggle('on', b.dataset.h === h));
     if (!silent) { sfx.click(); this.recalc(true); }
   },
   habitF() {
@@ -1543,20 +1545,22 @@ modes.time = {
     const age = +$('#age').value, f = this.habitF();
     const dose = Math.max(0, age - 5) * f;
     // getting older is the MAIN cause of a cloudy lens; extra sun makes it come sooner
-    const aging = smooth(40, 85, age) * 0.4;
-    const cloud = clamp(aging + (1 - Math.exp(-dose / 45)) * 0.5);
+    const aging = smooth(45, 85, age) * 0.55;
+    const cloud = clamp(aging + (1 - Math.exp(-dose / 45)) * 0.22);
     const dnaDmg = clamp(1 - Math.exp(-dose / 22));
     const breaks = Math.round(dnaDmg * 10) + (this.stared ? 4 : 0);
     const retina = this.stared ? 0.85 : 0; // the retina burn comes only from staring at the sun
     return { age, cloud, breaks, retina, f };
   },
   fact(s) {
-    if (this.stared) return '😱 The lens focused sunlight on the retina, like a magnifying glass. A spot got hurt! <b>Never stare at the sun.</b>';
+    if (this.stared && this.stareFresh) return '😱 The lens focused sunlight on the retina, like a magnifying glass. A spot got hurt! <b>Never stare at the sun.</b>';
     if (s.cloud > 0.62) return '☁️ Cloudy lens = <b>cataract</b>. Doctors can swap in a new clear lens! 👩‍⚕️';
     if (s.breaks >= 6) return '🧬 UV makes DNA bits <b>stick together</b>. Repair helpers 🛠️ can’t keep up!';
     if (s.age >= 60 && s.f < 0.2) return '👵 Old lenses get a bit cloudy anyway. Sun-safe eyes stay clearer for longer! 😎';
     if (s.cloud > 0.28) return '🔬 Lens proteins start to clump. The world looks foggy…';
     if (s.f < 0.2 && s.age > 30) return '😎 Sunglasses + hat = neat proteins and happy DNA!';
+    if (this.stared) return '🎬 The sun spot on the retina stays. Never stare at the sun!';
+    if (this.playing) return '☀️ Tap 🕶️ every time it gets SUNNY!';
     return '✨ Young eye: clear lens, happy DNA! Press ▶ Play!';
   },
   recalc(speakIt) {
@@ -1594,7 +1598,7 @@ modes.time = {
         eye.burn = smooth(0.3, 1, k);
         if (Math.random() < 0.3) burst(new THREE.Vector3(-0.05, rand(-0.05, 0.05), -0.88), 0xff7a2a, 2, 0.8, 0.1);
       }, () => {
-        this.stared = true; this.recalc(true);
+        this.stared = true; this.stareFresh = true; this.recalc(true);
         tween(0.8, (k) => { tm.beamMat.opacity = 0.55 * (1 - k); tm.hot.material.opacity = 1 - k; tm.sunSpr.scale.setScalar(1.6 * (1 - k) + 0.001); tm.sunCore.scale.setScalar(Math.max(0.01, 1 - k)); },
           () => { tm.sunSpr.visible = false; tm.sunCore.visible = false; this.busy = false; controls.enabled = true; camTo([2.7, 0.9, 1.9], [0, 0, -0.1], 1.2); });
         toast('⚠️ Never stare at the sun!');
@@ -1628,7 +1632,7 @@ modes.time = {
       const el = $('#age'); let a = (this.ageF ?? +el.value) + dt * 6; this.ageF = a;
       if (this.game && a >= this.game.next && a < 78) {
         this.game.next = a + rand(4, 7); this.game.pop = 1.8; sfx.power();
-        const sp = $('#sunPop'); sp.classList.remove('show'); void sp.offsetWidth; sp.classList.add('show');
+        const sp = $('#sunPop'); sp.classList.remove('show'); void sp.offsetWidth; sp.classList.add('show'); mascot.hide();
       }
       if (a >= 80) { a = 80; this.playing = false; $('#playTime').textContent = '▶ Play the years'; el.value = 80; if (this.game && this.habit === 'game') this.finishGame(); else sfx.win(); }
       el.value = a;
@@ -1941,8 +1945,8 @@ modes.prizes = {
 };
 
 // ---------------------------------------------------------------- FIRST AID HERO
-const AID_FX = { '🌪️': { speck: 1, tears: 1, pink: 0.3, squint: 0.3 }, '⚽': { bruise: 1, swell: 0.7 }, '🧴': { pink: 0.8, tears: 1, squint: 0.5 }, '🔴': { stye: 1 },
-  '🌸': { puffy: 1, pink: 0.5, tears: 0.8, swell: 0.4 }, '🎮': { squint: 0.4, pink: 0.25 }, '🩷': { pink: 1, veins: 1, tears: 0.5 }, '🚨': { tears: 0.6, squint: 0.4 }, '🏖️': { squint: 0.5 }, '✨': {} };
+const AID_FX = { '🌪️': { speck: 1, tears: 1, pink: 0.3, squint: 0.3 }, '⚽': { bruise: 1, swell: 0.7 }, '🧴': { pink: 0.5, tears: 1, squint: 0.5 }, '🔴': { stye: 1 },
+  '🌸': { puffy: 1, pink: 0.5, tears: 0.8, swell: 0.4 }, '🎮': { squint: 0.4, pink: 0.25 }, '🩷': { pink: 0.7, veins: 0.45, tears: 0.4 }, '🚨': { tears: 0.6, squint: 0.4 }, '🏖️': { squint: 0.5 }, '✨': {} };
 const _look = new THREE.Vector3();
 modes.aid = {
   enter() {
@@ -1996,6 +2000,8 @@ modes.aid = {
 };
 
 // ---------------------------------------------------------------- BUILD-AN-EYE PUZZLE
+// slot spots, spread apart so the front parts don't overlap on small screens
+const PZ_POS = { cornea: [0, 0.78, 1.12], iris: [0, -0.72, 0.9], lens: [0, 0.05, 0.6], vitreous: [0, 0.45, -0.2], retina: [0, -0.75, -0.62], nerve: [-0.3, 0.35, -1.8] };
 const PUZZLE_PARTS = [
   { id: 'cornea', meshes: ['cornea'] }, { id: 'iris', meshes: ['iris', 'pupil'] }, { id: 'lens', meshes: ['lens'] },
   { id: 'vitreous', meshes: ['vitreous'] }, { id: 'retina', meshes: ['retina', 'macula'] }, { id: 'nerve', meshes: ['nerve', 'disc'] },
@@ -2075,7 +2081,7 @@ modes.puzzle = {
     // keep the "?" slots glued to where each part belongs
     for (const sl of $$('#pzSlots .pz-slot')) {
       const p = PARTS.find((x) => x.id === sl.dataset.p);
-      const sp = toScreen(eye.ball.localToWorld(_look.set(...p.pos)));
+      const sp = toScreen(eye.ball.localToWorld(_look.set(...(PZ_POS[p.id] || p.pos))));
       sl.style.transform = `translate(${(sp.x).toFixed(0)}px,${(sp.y).toFixed(0)}px) translate(-50%,-50%)`;
     }
   },
@@ -2193,7 +2199,7 @@ $('#tripBack').onclick = () => modes.trip.back();
 $('#blGo').onclick = () => modes.blaster.start();
 $('#blAgain').onclick = () => modes.blaster.start();
 $('#blinkBtn').addEventListener('pointerdown', (e) => { e.preventDefault(); audio(); modes.blaster.blink(); });
-$('#age').addEventListener('input', () => { const m = modes.time; m.ageF = undefined; m.playing = false; $('#playTime').textContent = '▶ Play the years'; m.recalc(false); });
+$('#age').addEventListener('input', () => { const m = modes.time; m.ageF = undefined; m.stareFresh = false; m.playing = false; $('#playTime').textContent = '▶ Play the years'; m.recalc(false); });
 $('#age').addEventListener('change', () => { modes.time.lastFact = ''; modes.time.recalc(true); });
 $$('#habit button').forEach((b) => (b.onclick = () => modes.time.setHabit(b.dataset.h)));
 $('#playTime').onclick = () => modes.time.play();
@@ -2291,11 +2297,15 @@ function startTour() {
     ['#starPill', 'Every star makes you level up! 🚀'],
     ['.m-owl', `Tap me anytime for a joke! 🦉 Ready, ${N}? Let’s GO!`],
   ];
-  let i = 0;
+  let i = 0, tourT = 0;
+  const skip = () => { clearTimeout(tourT); i = steps.length; step(); };
   const step = () => {
     if (i >= steps.length) { touring = false; document.body.classList.remove('touring'); spotlight(null); save.toured = 1; persist(); mascot.say(`Pick anything, ${N}! 🎮`, { force: true }); return; }
     const [sel, msg] = steps[i++]; spotlight(sel ? $(sel) : null);
-    mascot.say(msg, { force: true, next: step });
+    clearTimeout(tourT);
+    if (i === 1) { mascot.say(msg + ' 👍', { force: true, next: step }); return; } // first tap starts the quick tour
+    mascot.say(msg, { force: true, next: skip, speak: true });
+    tourT = setTimeout(step, i === steps.length ? 3400 : 2300);
   };
   step();
 }

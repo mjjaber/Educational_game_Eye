@@ -495,5 +495,19 @@ body[data-device="mobile"] .seg button{font-size:18px;padding:4px}
 body[data-device="mobile"] .tm-grid figure{min-height:0;aspect-ratio:auto;height:84px}
 body[data-device="mobile"] .tm-fact{font-size:14px;min-height:0;padding:6px 10px}
 @media (orientation:portrait){body[data-device="mobile"] .tm-panel .meters{display:none}}
-body[data-device="mobile"] #stareBtn small{display:none}
 @media (orientation:portrait){body[data-device="mobile"][data-mode="puzzle"] #view{bottom:200px}}
+
+/* round-2 critic fixes */
+#ui .overlay.show,#prizeBox.show,#levelUp.show,.pb-box,#pbOk{pointer-events:auto}
+.pb-box{touch-action:manipulation}
+@media (orientation:landscape) and (min-aspect-ratio:5/4){.sun-pop{left:27.5%;top:calc(80px + var(--safe-t))}}
+body[data-device="mobile"] #mascot .m-bubble{max-width:min(240px,60vw)}
+body[data-device="mobile"] .pz-slot{width:46px;height:46px;font-size:22px}
+.quiz{overflow:auto}
+#qNext.show{position:sticky;bottom:0;z-index:2}
+#clSci{display:none}
+.chal-b{display:flex;flex-direction:column;align-items:center;min-width:86px;padding:8px 10px}
+.chal-b i{font-style:normal;font-size:38px;line-height:1.1}.chal-b small{font-size:13px}
+@media (orientation:landscape) and (min-aspect-ratio:5/4){
+  body[data-device="desktop"] .cl-vision{width:min(300px,24vw)}
+}
