@@ -511,3 +511,16 @@ body[data-device="mobile"] .pz-slot{width:46px;height:46px;font-size:22px}
 @media (orientation:landscape) and (min-aspect-ratio:5/4){
   body[data-device="desktop"] .cl-vision{width:min(300px,24vw)}
 }
+/* round-3 critic fixes */
+body.ollie-off #mascot{opacity:0;pointer-events:none;transition:opacity .2s}
+@media (orientation:portrait){
+  body[data-device="mobile"][data-mode="quiz"] #mascot,
+  body[data-device="mobile"][data-mode="clinic"] #mascot{opacity:0;pointer-events:none}
+  body[data-device="mobile"][data-mode="puzzle"] #mascot{left:auto;right:6px}
+  body[data-device="mobile"][data-mode="puzzle"] .m-bubble{left:auto;right:64px;border-radius:20px 4px 20px 20px;transform-origin:100% 0}
+  body[data-device="mobile"][data-mode="blaster"] .dnabox{bottom:calc(96px + var(--safe-b));height:min(150px,18vh);width:min(120px,30vw)}
+  body[data-device="mobile"][data-mode="home"] #homeBubble:not(.pop){visibility:hidden}
+}
+#qNext.show{position:static}
+.infocard{transition-duration:.28s}
+#pbFact{font-size:20px}

@@ -64,7 +64,7 @@ export const CONDITIONS = [
     doctor: 'An eye test can check it',
     fx: {}, vis: { cb: 1 } },
   { id: 'cataract', group: 'old', e: '☁️', name: 'Cataract', sci: 'cataract',
-    what: 'Lens proteins clump together and the lens turns cloudy. Lots of sun makes it come sooner.',
+    what: 'Most people get it when they’re old. Lots of sun makes it come sooner.',
     feel: 'Foggy, yellow, glary',
     help: ['😎 Sunglasses + hat to prevent it', '🏥 Doctors can swap in a new clear lens'],
     doctor: 'Foggy vision that doesn’t clear',

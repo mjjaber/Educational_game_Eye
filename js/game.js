@@ -241,7 +241,7 @@ const DEVICE = (() => {
 const MOBILE = DEVICE === 'mobile';
 document.body.dataset.device = DEVICE;
 // quality tiers; the adaptive governor below can step down further if frames get slow
-const Q = { maxPR: MOBILE ? 1.5 : 2, minPR: MOBILE ? 0.75 : 1, sparkles: MOBILE ? 110 : 260, seg: MOBILE ? 64 : 96 };
+const Q = { maxPR: MOBILE ? 1.75 : 2, minPR: 1, sparkles: MOBILE ? 110 : 260, seg: MOBILE ? 64 : 96 };
 let pixelRatio = Math.min(window.devicePixelRatio || 1, Q.maxPR);
 const haptic = (ms) => { if (MOBILE && navigator.vibrate) try { navigator.vibrate(ms); } catch (e) {} };
 
@@ -822,7 +822,7 @@ const INTROS = {
   trip: () => `Tap the glowing part to move the light! 💡`,
   blaster: () => `Zap the purple rays, ${playerName()}! ⚡`,
   time: () => `Press Play, then tap 🕶️ when the sun pops up! ⏳`,
-  clinic: () => `Tap a button to see what happens to eyes! 🩺`,
+  clinic: () => modes.clinic.tab === 'doc' ? `Find what’s wrong, Doctor ${playerName()}! 🩺` : `Tap a button to see what happens to eyes! 🩺`,
   aid: () => `Pick the SAFE thing to do! 🚑`,
   puzzle: () => `Drag each part to its ? spot! 🧩`,
   quiz: () => `Answer and win stars, ${playerName()}! ⭐`,
@@ -884,10 +884,10 @@ modes.home = {
 
 // ---------------------------------------------------------------- EXPLORE
 const PARTS = [
-  { id: 'cornea', name: 'Cornea', emoji: '🪟', pos: [0, 0.3, 1.1], inside: false, mats: ['cornea'],
+  { id: 'cornea', name: 'Cornea', emoji: '🪟', pos: [0.3, 0.36, 0.98], inside: false, mats: ['cornea'],
     text: '🪟 Clear front window. It does most of the light bending!',
     fun: 'No blood in it! It gets air straight from outside 🌬️' },
-  { id: 'iris', name: 'Iris', emoji: '🌈', pos: [0, -0.26, 0.98], inside: false, mats: ['iris'],
+  { id: 'iris', name: 'Iris', emoji: '🌈', pos: [-0.26, -0.2, 0.9], inside: false, mats: ['iris'],
     text: '🌈 The colored ring. Its muscles make the pupil big or small.',
     fun: 'No two irises match. Not even twins! 👯' },
   { id: 'pupil', name: 'Pupil', emoji: '⚫', pos: [0.02, 0.0, 1.18], inside: false, mats: ['pupil'],
@@ -976,6 +976,7 @@ modes.explore = {
   },
   confirm() {
     const p = this.sel; $('#infoCard').classList.remove('show'); document.body.classList.remove('card-open'); eye.highlight = null; stopSpeak();
+    { const d = this.dist(), v = this.open ? [3.3, 0.7, 0.9] : [2.2, 0.8, 3.0]; camTo(new THREE.Vector3(...v).normalize().multiplyScalar(d).toArray(), this.open ? [-0.1, 0, -0.1] : [0, 0, 0], 0.9); }
     if (!p) return;
     if (!this.found.has(p.id)) {
       this.found.add(p.id); p.sprite.material.map = hsFound[p.id]; sfx.star();
@@ -999,7 +1000,7 @@ modes.explore = {
   update(dt, time) {
     for (const p of PARTS) {
       const show = !p.inside || this.open; p.sprite.visible = show;
-      const k = camera.position.distanceTo(controls.target) / 3.8 * (MOBILE ? 1.25 : 1);
+      const k = camera.position.distanceTo(controls.target) / 3.8 * (MOBILE ? 1.1 : 1);
       const s = (0.2 + Math.sin(time * 4 + p.pos[1] * 5) * 0.015 + (this.sel === p ? 0.06 : 0)) * k;
       p.sprite.scale.setScalar(s);
       p.sprite.children[0].material.opacity = this.found.has(p.id) ? 0.12 : 0.28 + 0.18 * Math.sin(time * 5 + p.pos[2]);
@@ -1085,7 +1086,7 @@ modes.trip = {
     $('#tripDots').innerHTML = trip.steps.map(() => '<i></i>').join('');
     this.fit(); this.show();
   },
-  exit() { trip.grp.visible = false; },
+  exit() { trip.grp.visible = false; this.chal = null; document.body.classList.remove('ollie-off'); },
   fit() {
     const aspect = viewRect.w / viewRect.h, tf = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
     const needW = aspect < 1 ? 7.0 : 7.6, needH = 3.0;
@@ -1115,12 +1116,11 @@ modes.trip = {
   },
   startChallenge() {
     const order = ['Cornea 🪟', 'Pupil ⚫', 'Lens 🔍', 'Retina 🎬', 'Optic Nerve 🔌', 'Brain 🧠'];
-    this.chal = { order, i: 0, t: 0, miss: 0 };
+    this.chal = { order, i: 0, t: 0, miss: 0 }; document.body.classList.add('ollie-off');
     $('#chalTime').textContent = '0.0';
     $('#chalOrder').innerHTML = '';
     $('#chalRow').innerHTML = shuffle(order).map((n) => { const e = n.split(' ').pop(), w = n.slice(0, -e.length - 1); return `<button class="btn chal-b" data-n="${n}"><i>${e}</i><small>${w}</small></button>`; }).join('');
     $('#tripChal').classList.add('show');
-    mascot.say(`Go go go, ${playerName()}! Fast! ⚡`, { force: true, speak: false });
     speak('Tap the parts in light order!');
     $$('#chalRow .btn').forEach((b) => b.addEventListener('click', () => this.chalTap(b)));
   },
@@ -1132,7 +1132,7 @@ modes.trip = {
       const r = b.getBoundingClientRect(); confetti(25, r.left + r.width / 2, r.top);
       if (c.i === c.order.length) {
         const secs = c.t, stars = secs < 10 && !c.miss ? 5 : secs < 20 ? 4 : 3;
-        this.chal = null; sfx.win(); mascot.say(`${secs.toFixed(1)} seconds! ${secs < 10 ? 'Lightning fast' : 'Great job'}, ${playerName()}! ⚡`, { force: true });
+        this.chal = null; document.body.classList.remove('ollie-off'); sfx.win(); mascot.say(`${secs.toFixed(1)} seconds! ${secs < 10 ? 'Lightning fast' : 'Great job'}, ${playerName()}! ⚡`, { force: true });
         if (!save.bestTrip || secs < save.bestTrip) { save.bestTrip = +secs.toFixed(1); persist(); }
         setTimeout(() => { $('#tripChal').classList.remove('show'); award('trip', stars); this.step = 0; this.show(); }, 1300);
       }
@@ -1548,12 +1548,12 @@ modes.time = {
     const aging = smooth(45, 85, age) * 0.55;
     const cloud = clamp(aging + (1 - Math.exp(-dose / 45)) * 0.22);
     const dnaDmg = clamp(1 - Math.exp(-dose / 22));
-    const breaks = Math.round(dnaDmg * 10) + (this.stared ? 4 : 0);
+    const breaks = Math.round(dnaDmg * 10);
     const retina = this.stared ? 0.85 : 0; // the retina burn comes only from staring at the sun
     return { age, cloud, breaks, retina, f };
   },
   fact(s) {
-    if (this.stared && this.stareFresh) return '😱 The lens focused sunlight on the retina, like a magnifying glass. A spot got hurt! <b>Never stare at the sun.</b>';
+    if (this.stared && this.stareFresh) return '🔍 Lens = magnifying glass → retina spot hurt! 🚫☀️ <b>Pretend only. Real eyes can get hurt!</b>';
     if (s.cloud > 0.62) return '☁️ Cloudy lens = <b>cataract</b>. Doctors can swap in a new clear lens! 👩‍⚕️';
     if (s.breaks >= 6) return '🧬 UV makes DNA bits <b>stick together</b>. Repair helpers 🛠️ can’t keep up!';
     if (s.age >= 60 && s.f < 0.2) return '👵 Old lenses get a bit cloudy anyway. Sun-safe eyes stay clearer for longer! 😎';
@@ -1860,7 +1860,7 @@ const prizeBox = (() => {
     let pool = STICKERS.filter((x) => !owned[x.id] && x.r === rar);
     if (!pool.length) pool = STICKERS.filter((x) => !owned[x.id]);
     const st = pool.length ? pick(pool) : null;
-    box.classList.add('burst'); sfx.win(); confetti(200);
+    box.classList.add('burst'); sfx.win(); confetti(90); $('#pbHint').textContent = '';
     if (st) { owned[st.id] = 1; persist(); }
     else addStars(5);
     const rn = st ? ['', 'Cool!', 'RARE!', 'SUPER RARE!!'][st.r] : 'BONUS!';
@@ -1992,7 +1992,7 @@ modes.aid = {
     $('#aidEnd').classList.add('show'); award('aid', st); mascot.cheer('bigwin');
   },
   update(dt, time) {
-    if (!this.locked) { this.timer = Math.max(0, this.timer - dt / 8); $('#aidTimer').style.width = (this.timer * 100).toFixed(1) + '%'; }
+    if (!this.locked) { this.timer = Math.max(0, this.timer - dt / 14); $('#aidTimer').style.width = (this.timer * 100).toFixed(1) + '%'; }
     eye.root.position.y = Math.sin(time * 1.6) * 0.05;
     eye.lookTarget = _look.set(Math.sin(time * 0.7) * 1.2, -0.6, 3);
     if (Math.random() < dt * 0.25) eye.blink();
@@ -2128,7 +2128,8 @@ modes.quiz = {
     $('#qScore').textContent = this.score;
     const ex = $('#qExplain'); ex.innerHTML = (ok ? '🎉 <b>Yes!</b> ' : '💡 <b>Almost!</b> ') + q.ex; ex.classList.add('show');
     speak((ok ? 'Yes! ' : 'Almost! ') + q.ex);
-    if (ok && this.score % 2 === 0) setTimeout(() => mascot.cheer('praise'), 1600); else if (!ok) mascot.say(pickOops(), { force: true, speak: false });
+    setTimeout(() => { const q = $('.quiz'); q.scrollTo({ top: q.scrollHeight, behavior: 'smooth' }); }, 60);
+    if (ok && this.score % 2 === 0 && !MOBILE) setTimeout(() => mascot.cheer('praise'), 1600); else if (!ok && !MOBILE) mascot.say(`Now you know, ${playerName()}! 🧠`, { force: true, speak: false });
     $('#qNext').textContent = this.i === this.qs.length - 1 ? 'Finish 🏁' : 'Next ▶'; $('#qNext').classList.add('show');
   },
   next() {
@@ -2285,16 +2286,11 @@ function startTour() {
   const N = playerName();
   const steps = [
     [null, `Hi ${N}! 👋 I’m Ollie the owl! I’ll show you around!`],
-    ['[data-go="explore"]', 'Here you look INSIDE an eye! 🔬'],
-    ['[data-go="trip"]', 'Follow the light to see HOW eyes see! 💡'],
-    ['[data-go="blaster"]', 'Zap the sun’s UV rays! Super fun! ⚡'],
-    ['[data-go="time"]', 'Make Ivy old and see what the sun does! ⏳'],
-    ['[data-go="clinic"]', 'Be an eye DOCTOR and help patients! 🩺'],
-    ['[data-go="aid"]', 'Learn how to keep eyes safe! 🚑'],
-    ['[data-go="puzzle"]', 'Build an eye like a puzzle! 🧩'],
-    ['[data-go="quiz"]', 'Answer questions, win stars! ⭐'],
-    ['[data-go="prizes"]', 'Open prizes and dress up Ivy! 🎁'],
-    ['#starPill', 'Every star makes you level up! 🚀'],
+    ['[data-go="explore"]', 'Look INSIDE an eye! 🔬'],
+    ['[data-go="blaster"]', 'Zap the sun’s UV rays! ⚡'],
+    ['[data-go="clinic"]', 'Be an eye DOCTOR! 🩺'],
+    ['.cards', 'Lots more games! Tap ANY picture! 🎮'],
+    ['#starPill', 'Win stars → open prizes! 🎁'],
     ['.m-owl', `Tap me anytime for a joke! 🦉 Ready, ${N}? Let’s GO!`],
   ];
   let i = 0, tourT = 0;
@@ -2305,7 +2301,7 @@ function startTour() {
     clearTimeout(tourT);
     if (i === 1) { mascot.say(msg + ' 👍', { force: true, next: step }); return; } // first tap starts the quick tour
     mascot.say(msg, { force: true, next: skip, speak: true });
-    tourT = setTimeout(step, i === steps.length ? 3400 : 2300);
+    tourT = setTimeout(step, i === steps.length ? 3000 : 1900);
   };
   step();
 }
