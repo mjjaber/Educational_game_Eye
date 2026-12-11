@@ -1524,7 +1524,7 @@ modes.time = {
     eye.lids.visible = false; tm.grp.visible = true; clipPlane.constant = 0;
     tm.sunSpr.visible = false; tm.sunCore.visible = false; tm.beamMat.opacity = 0; tm.hot.material.opacity = 0;
     dna.attach($('#tmDnaBox'));
-    this.stared = false; this.playing = false; this.busy = false; this.lastFact = ''; this.visited = new Set(); this.game = null; $('#sunPop').classList.remove('show');
+    this.stared = false; this.playing = false; this.busy = false; this.lastFact = ''; this.visited = new Set(); this.game = null; this.ageF = undefined; $('#sunPop').classList.remove('show');
     $('#age').value = 7; this.setHabit('protect', true);
     camera.position.set(2.7, 0.9, 1.9); controls.target.set(0, 0, -0.1); camera.lookAt(controls.target);
     controls.enabled = true;
@@ -1576,7 +1576,7 @@ modes.time = {
     if (this.playing) { this.playing = false; $('#playTime').textContent = '▶ Play the years'; return; }
     if (+$('#age').value >= 80 || this.habit !== 'game') { $('#age').value = 7; this.stared = false; this.game = { hit: 0, miss: 0, next: 7 + rand(3, 5), pop: 0 }; }
     this.habit = 'game'; $$('#habit button').forEach((b) => b.classList.remove('on'));
-    this.playing = true; this.lastTick = +$('#age').value; $('#playTime').textContent = '⏸ Pause';
+    this.playing = true; this.lastTick = +$('#age').value; this.ageF = +$('#age').value; $('#playTime').textContent = '⏸ Pause';
     sfx.whoosh();
   },
   stare() {
@@ -1601,7 +1601,7 @@ modes.time = {
       });
     }, 1100);
   },
-  reset() { if (this.busy) return; sfx.click(); this.stared = false; this.playing = false; this.game = null; $('#sunPop').classList.remove('show'); if (this.habit === 'game') this.setHabit('protect', true); $('#playTime').textContent = '▶ Play the years'; $('#age').value = 7; this.recalc(true); },
+  reset() { if (this.busy) return; sfx.click(); this.stared = false; this.playing = false; this.game = null; this.ageF = undefined; $('#sunPop').classList.remove('show'); if (this.habit === 'game') this.setHabit('protect', true); $('#playTime').textContent = '▶ Play the years'; $('#age').value = 7; this.recalc(true); },
   sunTap() {
     const g = this.game; if (!g || !g.pop) return;
     g.pop = 0; g.hit++; $('#sunPop').classList.remove('show'); sfx.star(); haptic(15);
@@ -1625,7 +1625,7 @@ modes.time = {
       this.game.pop -= dt; $('#sunPop').style.setProperty('--t', clamp(this.game.pop / 1.8));
       if (this.game.pop <= 0) this.sunMiss();
     } else if (this.playing) {
-      const el = $('#age'); let a = +el.value + dt * 6;
+      const el = $('#age'); let a = (this.ageF ?? +el.value) + dt * 6; this.ageF = a;
       if (this.game && a >= this.game.next && a < 78) {
         this.game.next = a + rand(4, 7); this.game.pop = 1.8; sfx.power();
         const sp = $('#sunPop'); sp.classList.remove('show'); void sp.offsetWidth; sp.classList.add('show');
@@ -2193,7 +2193,7 @@ $('#tripBack').onclick = () => modes.trip.back();
 $('#blGo').onclick = () => modes.blaster.start();
 $('#blAgain').onclick = () => modes.blaster.start();
 $('#blinkBtn').addEventListener('pointerdown', (e) => { e.preventDefault(); audio(); modes.blaster.blink(); });
-$('#age').addEventListener('input', () => { const m = modes.time; m.playing = false; $('#playTime').textContent = '▶ Play the years'; m.recalc(false); });
+$('#age').addEventListener('input', () => { const m = modes.time; m.ageF = undefined; m.playing = false; $('#playTime').textContent = '▶ Play the years'; m.recalc(false); });
 $('#age').addEventListener('change', () => { modes.time.lastFact = ''; modes.time.recalc(true); });
 $$('#habit button').forEach((b) => (b.onclick = () => modes.time.setHabit(b.dataset.h)));
 $('#playTime').onclick = () => modes.time.play();
