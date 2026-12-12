@@ -84,7 +84,7 @@ export const CONDITIONS = [
   { id: 'floaters', group: 'old', e: '🪱', name: 'Floaters', sci: 'vitreous floaters',
     what: 'Tiny clumps in the eye jelly cast shadows that drift around.',
     feel: 'Little squiggles that float away',
-    help: ['😌 Most are harmless', '👀 Move your eyes and they swirl away'],
+    help: ['😌 Usually OK. Tell a grown-up', '👀 Move your eyes and they swirl away'],
     doctor: 'LOTS of new floaters or flashes of light: go today!',
     fx: {}, vis: { floaters: 1 } },
   // ---------------- injuries (cartoon-gentle)

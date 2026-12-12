@@ -889,7 +889,7 @@ const PARTS = [
   { id: 'cornea', name: 'Cornea', emoji: '🪟', pos: [0.3, 0.36, 0.98], inside: false, mats: ['cornea'],
     text: '🪟 Clear front window. It does most of the light bending!',
     fun: 'No blood in it! It gets air straight from outside 🌬️' },
-  { id: 'iris', name: 'Iris', emoji: '🌈', pos: [-0.44, -0.1, 0.84], inside: false, mats: ['iris'],
+  { id: 'iris', name: 'Iris', emoji: '🌈', pos: [0.38, -0.28, 0.85], inside: false, mats: ['iris'],
     text: '🌈 The colored ring. Its muscles make the pupil big or small.',
     fun: 'No two irises match. Not even twins! 👯' },
   { id: 'pupil', name: 'Pupil', emoji: '⚫', pos: [0.02, 0.0, 1.18], inside: false, mats: ['pupil'],
@@ -1688,7 +1688,7 @@ modes.clinic = {
     this.setTab(this.tab, true);
     this.renderGroups();
   },
-  exit() { clinicFace.grp.visible = false; eye.root.visible = true; document.body.classList.remove('cl-doc'); },
+  exit() { clinicFace.grp.visible = false; eye.root.visible = true; document.body.classList.remove('doc-on'); },
   fit() {
     const aspect = viewRect.w / viewRect.h, tf = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
     const dist = Math.max((MOBILE ? 4.6 : 5.6) / (2 * tf), (MOBILE ? 5.2 : 6.0) / (2 * tf * aspect));
@@ -1696,7 +1696,7 @@ modes.clinic = {
   },
   resize() { this.fit(); },
   setTab(t, silent) {
-    this.tab = t; document.body.classList.toggle('cl-doc', t === 'doc'); if (t !== 'doc') $('#clVisionBox').style.top = ''; $$('#clTabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === t));
+    this.tab = t; document.body.classList.toggle('doc-on', t === 'doc'); if (t !== 'doc') $('#clVisionBox').style.top = ''; $$('#clTabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === t));
     $('#clLab').style.display = t === 'lab' ? '' : 'none'; $('#clDoc').style.display = t === 'doc' ? '' : 'none';
     if (!silent) sfx.click();
     if (t === 'lab') { this.show(this.cond || CONDITIONS[0], true); if (!silent) mascot.say(`Tap a button to see what happens to the eye!`); }
@@ -2001,7 +2001,7 @@ modes.aid = {
       mascot.cheer('oops');
     }
     $('#aidStreak').textContent = this.streak;
-    $('#aidWhy').textContent = '💡 ' + q.why; $('#aidWhy').classList.add('show');
+    $('#aidWhy').textContent = '💡 ' + q.why; $('#aidWhy').classList.add('show'); setTimeout(() => $('#aidWhy').scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 60);
     speak(q.why);
     setTimeout(() => { if (modeName !== 'aid') return; this.i++; if (this.i < this.qs.length) this.show(); else this.end(); }, ok ? 2200 : 3200);
   },
@@ -2342,7 +2342,7 @@ setTimeout(() => {
 frame();
 setTimeout(() => $('#loading').classList.add('hide'), 350);
 setTimeout(() => $('#loading').remove(), 1200);
-window.__eye = { go, modes, eye, camera };
+window.__eye = { go, modes, eye, camera, parts: PARTS };
 // test hooks used by the automated QA script
 window.__qa = {
   nextBubble() { const m = modes.explore; for (const p of PARTS) { if (m.found.has(p.id)) continue; if (p.inside && !m.open) { m.toggleCut(); return null; } const s = toScreen(p.sprite.getWorldPosition(new THREE.Vector3())); return { x: s.x, y: s.y }; } return null; },
