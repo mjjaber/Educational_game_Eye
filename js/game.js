@@ -1947,7 +1947,7 @@ modes.prizes = {
   pickHat(id) {
     const h = HATS.find((x) => x.id === id);
     if (levelOf(save.stars) < h.lvl) { sfx.wrong(); mascot.say(`Reach level ${h.lvl} to unlock the ${h.n}! 🔒`, { force: true }); return; }
-    save.look.hat = id; persist(); applyLook(); sfx.boing(); this.render();
+    save.look.hat = id; persist(); applyLook(); sfx.boing(); this.render(); if (MOBILE) mascot.hide(); else if (id !== 'none') mascot.say(pick(['Looking cool, Ivy! 😎', 'Ooh, fancy hat! 🎩', 'Ivy loves it! 💖']), { force: true });
     tween(0.5, (k) => hats.holder.scale.setScalar(0.4 + easeOutBack(k) * 0.6));
   },
   update(dt, time) {

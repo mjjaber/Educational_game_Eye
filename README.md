@@ -4,17 +4,26 @@ A colourful, interactive 3D game for curious kids (made with a 7-year-old in min
 
 ### ▶️ Play it: open the GitHub Pages link for this repo (Settings → Pages)
 
-Works on phones, tablets and computers — just tap and play. Ivy the eyeball reads everything out loud (🗣️ button), so you don't need to be a strong reader.
+Works on phones, tablets and computers — just tap and play. Ollie and Ivy read everything out loud (🗣️ button), so you don't need to be a strong reader.
 
-## The 5 adventures
+## Made for Yusef 💜
+Ollie the Owl 🦉 greets Yusef by name, gives a quick tour, cheers every win and tells silly eye jokes. Stars, levels, mystery prize boxes, stickers and outfits for Ivy keep the rewards coming. Phones and computers are detected automatically and each gets its own layout.
+
+## The 9 adventures
 
 | | Game | What you learn |
 |---|---|---|
-| 🔬 | **Explore the Eye** | Spin a 3D eyeball, cut it open and find all 9 parts: cornea, iris, pupil, lens, vitreous jelly, retina, macula, optic nerve, sclera. Turn the lights off and watch the pupil grow! |
-| 💡 | **Light Trip** | Follow light from a flower → cornea → pupil → lens (picture flips upside down!) → retina → optic nerve → brain. Then beat the speed challenge. |
-| ☀️ | **Sun Blaster** | Fast arcade game: tap the purple UV zaps before they hit Ivy, blink to block, grab 🕶️ sunglasses, 🧢 hats and 💧 drops. Every hit snaps the eye cell's 🧬 DNA, while the body's repair crew tries to fix it. |
-| ⏳ | **Time Machine** | The simulation: slide from age 7 to 80 and choose *always protect / sometimes / never*. Watch the lens **proteins (crystallins) clump** into a cloudy cataract, **DNA breaks** pile up, and see what the world looks like through that eye. Press "stare at the sun (pretend!)" to see the lens focus sunlight like a magnifying glass and burn the macula. |
-| ❓ | **Eye Quiz** | Quick picture questions to win golden stars. |
+| 🔬 | **Explore** | Spin a 3D eye, peek inside and find 9 parts. |
+| 💡 | **Light Trip** | Follow light from the cornea to the brain, then beat the speed challenge. |
+| ☀️ | **Sun Blaster** | Zap UV rays before they make "stuck" spots on Ivy's DNA. Blink, 🕶️ shades, 🧢 cap, 🛠️ repair crew. |
+| ⏳ | **Time Machine** | Slide from 7 to 80 years old. See how sun makes the lens cloudy and DNA damage pile up. Tap 🕶️ when it gets sunny! |
+| 🩺 | **Eye Clinic** | Toggle common eye problems and injuries on a cartoon face (not graphic), see what they see, learn home care. Then **Be the Doctor**. |
+| 🚑 | **First Aid Hero** | Pick the safe thing to do: rinse with clean water, never rub, tell a grown-up. |
+| 🧩 | **Build an Eye** | Drag parts into place. |
+| ❓ | **Quiz** | Quick picture questions. |
+| 🎁 | **Prizes** | Stickers, eye colours and hats for Ivy. |
+
+Home care tips are simple first steps only. Always tell a grown-up, and see a doctor for injuries, chemicals, pain or vision changes.
 
 Stars ⭐ and badges ✅ are saved on your device.
 
