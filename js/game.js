@@ -183,7 +183,7 @@ const mascot = (() => {
     idleT += dt;
     if (idleT > 45 && !onNext && modeName === 'home') { idleT = 0; say(pickLine('idle')); }
   }
-  return { say, cheer, tick, el, line: pickLine, hide: () => bubble.classList.remove('show') };
+  return { say, cheer, tick, el, line: pickLine, hide: () => { if (typeT) { clearInterval(typeT); typeT = 0; } bubble.classList.remove('show'); } };
 })();
 
 // ---------------------------------------------------------------- 2D fx (confetti, floating text, toast)
@@ -222,9 +222,9 @@ function floatText(x, y, text, color = '#fff') {
   document.body.appendChild(d); setTimeout(() => d.remove(), 1000);
 }
 let toastTimer = 0;
-function toast(html) {
+function toast(html, ms = 2400) {
   const t = $('#toast'); t.innerHTML = html; t.classList.add('show');
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), ms);
 }
 function bodyFlash(cls, ms = 350) { document.body.classList.remove(cls); void document.body.offsetWidth; document.body.classList.add(cls); setTimeout(() => document.body.classList.remove(cls), ms); }
 
@@ -833,6 +833,7 @@ const INTROS = {
 const HATLESS = new Set(['explore', 'trip', 'time', 'puzzle', 'blaster']);
 function go(name) {
   if (mode && mode.exit) mode.exit();
+  if (modeName === 'home' && name !== 'home') mascot.hide();
   stopSpeak(); killTweens();
   $$('.screen').forEach((s) => s.classList.remove('active'));
   $('#s-' + name).classList.add('active');
@@ -888,7 +889,7 @@ const PARTS = [
   { id: 'cornea', name: 'Cornea', emoji: '🪟', pos: [0.3, 0.36, 0.98], inside: false, mats: ['cornea'],
     text: '🪟 Clear front window. It does most of the light bending!',
     fun: 'No blood in it! It gets air straight from outside 🌬️' },
-  { id: 'iris', name: 'Iris', emoji: '🌈', pos: [-0.26, -0.2, 0.9], inside: false, mats: ['iris'],
+  { id: 'iris', name: 'Iris', emoji: '🌈', pos: [-0.44, -0.1, 0.84], inside: false, mats: ['iris'],
     text: '🌈 The colored ring. Its muscles make the pupil big or small.',
     fun: 'No two irises match. Not even twins! 👯' },
   { id: 'pupil', name: 'Pupil', emoji: '⚫', pos: [0.02, 0.0, 1.18], inside: false, mats: ['pupil'],
@@ -1687,19 +1688,19 @@ modes.clinic = {
     this.setTab(this.tab, true);
     this.renderGroups();
   },
-  exit() { clinicFace.grp.visible = false; eye.root.visible = true; },
+  exit() { clinicFace.grp.visible = false; eye.root.visible = true; document.body.classList.remove('cl-doc'); },
   fit() {
     const aspect = viewRect.w / viewRect.h, tf = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-    const dist = Math.max(4.6 / (2 * tf), 5.2 / (2 * tf * aspect));
+    const dist = Math.max((MOBILE ? 4.6 : 5.6) / (2 * tf), (MOBILE ? 5.2 : 6.0) / (2 * tf * aspect));
     camera.position.set(0, -0.1, dist); controls.target.set(0, -0.15, 0); camera.lookAt(controls.target);
   },
   resize() { this.fit(); },
   setTab(t, silent) {
-    this.tab = t; $$('#clTabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === t));
+    this.tab = t; document.body.classList.toggle('cl-doc', t === 'doc'); if (t !== 'doc') $('#clVisionBox').style.top = ''; $$('#clTabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === t));
     $('#clLab').style.display = t === 'lab' ? '' : 'none'; $('#clDoc').style.display = t === 'doc' ? '' : 'none';
     if (!silent) sfx.click();
     if (t === 'lab') { this.show(this.cond || CONDITIONS[0], true); if (!silent) mascot.say(`Tap a button to see what happens to the eye!`); }
-    else { this.startDoctor(); if (!silent) { mascot.say(`Find what’s wrong, Doctor ${playerName()}! 🩺`, { force: true, speak: !MOBILE }); if (MOBILE) toast(`🩺 Find what’s wrong, Doctor ${playerName()}!`); } }
+    else { this.startDoctor(); if (!silent) { mascot.say(`Find what’s wrong, Doctor ${playerName()}! 🩺`, { force: true, speak: !MOBILE }); if (MOBILE) toast(`🩺 Find what’s wrong, Doctor ${playerName()}!`, 1600); } }
   },
   renderGroups() {
     $('#clGroups').innerHTML = GROUPS.map((g) => `<button data-g="${g.id}" class="${g.id === this.group ? 'on' : ''}">${g.e} ${g.name}</button>`).join('');
@@ -1758,9 +1759,13 @@ modes.clinic = {
     $('#clVisionBox').classList.toggle('hint', sightOnly);
     this.askDiagnosis();
   },
+  placeVision() {
+    const v = $('#clVisionBox'); if (MOBILE || this.tab !== 'doc' || innerWidth / innerHeight < 1.25) { v.style.top = ''; return; }
+    requestAnimationFrame(() => { const r = $('#clDoc').getBoundingClientRect(); v.style.top = Math.min(innerHeight - v.offsetHeight - 16, r.bottom + 16) + 'px'; });
+  },
   askDiagnosis() {
     const d = this.doc, c = d.cur;
-    const ALIKE = [['black', 'hit', 'redspot'], ['pink', 'allergy', 'dry'], ['scratch', 'dust'], ['myopia', 'hyperopia', 'astig'], ['cataract', 'amd', 'glaucoma']];
+    const ALIKE = [['black', 'hit', 'redspot'], ['pink', 'allergy', 'dry'], ['scratch', 'dust'], ['myopia', 'hyperopia', 'astig'], ['cataract', 'amd', 'glaucoma', 'myopia', 'hyperopia']];
     const near = new Set(ALIKE.filter((g) => g.includes(c.id)).flat());
     const red = (k) => Math.max(k.fx.pink || 0, k.fx.veins || 0, k.fx.patch || 0), wet = (k) => k.fx.tears || 0;
     const looksSame = (x) => (red(c) > 0.3 && red(x) > 0.3) || (wet(c) > 0.5 && wet(x) > 0.5) || (c.fx.swell > 0.4 && x.fx.swell > 0.4);
@@ -1769,6 +1774,7 @@ modes.clinic = {
     $('#docQ').textContent = '🔍 What is it?';
     $('#docOpts').innerHTML = shuffle([c, ...wrong]).map((x) => `<button class="btn" data-c="${x.id}"><i>${x.e}</i>${x.name}</button>`).join('');
     $$('#docOpts .btn').forEach((b) => (b.onclick = () => this.pickDiagnosis(b)));
+    this.placeVision();
   },
   pickDiagnosis(b) {
     const d = this.doc;
@@ -1956,8 +1962,14 @@ const AID_FX = { '🌪️': { speck: 1, tears: 1, pink: 0.3, squint: 0.3 }, '⚽
   '🌸': { puffy: 1, pink: 0.5, tears: 0.8, swell: 0.4 }, '🎮': { squint: 0.4, pink: 0.25 }, '🩷': { pink: 0.7, veins: 0.45, tears: 0.4 }, '🚨': { tears: 0.6, squint: 0.4 }, '🏖️': { squint: 0.5 }, '✨': {} };
 const _look = new THREE.Vector3();
 modes.aid = {
+  fit() {
+    const aspect = viewRect.w / viewRect.h, tf = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    const d = Math.max(4.6, 3.4 / (2 * tf * Math.min(1, aspect)), 3.2 / (2 * tf));
+    camera.position.set(0, 0.15, d); controls.target.set(0, 0.1, 0); camera.lookAt(controls.target);
+  },
+  resize() { this.fit(); },
   enter() {
-    camera.position.set(0, 0.15, 4.6); controls.target.set(0, 0.1, 0); camera.lookAt(controls.target);
+    this.fit();
     this.qs = shuffle(FIRST_AID).slice(0, 6); this.i = 0; this.score = 0; this.streak = 0; this.timer = 0;
     $('#aidEnd').classList.remove('show'); this.show();
   },
@@ -2222,6 +2234,7 @@ $('#stareBtn').onclick = () => modes.time.stare();
 $('#tmReset').onclick = () => modes.time.reset();
 $('#qNext').onclick = () => modes.quiz.click();
 $$('#clTabs button').forEach((b) => (b.onclick = () => modes.clinic.setTab(b.dataset.tab)));
+new ResizeObserver(() => modes.clinic.placeVision()).observe($('#clDoc'));
 $$('#clInfoTabs button').forEach((b) => (b.onclick = () => modes.clinic.openInfo(b.dataset.k)));
 $('#clSay').onclick = () => { const c = modes.clinic.cond; if (c) speak(c.name + '. ' + c.what); };
 $('#docAgain').onclick = () => { $('#docEnd').classList.remove('show'); modes.clinic.startDoctor(); };

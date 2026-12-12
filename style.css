@@ -549,3 +549,26 @@ body[data-device="mobile"] .pz-slot{width:54px;height:54px;font-size:24px}
   body[data-device="desktop"] #qAns .btn{font-size:20px;padding:18px 10px}
   body[data-device="desktop"] #qAns .btn i{font-size:46px}
 }
+/* ---- round 6 fixes ---- */
+.pb-wrap:has(.pb-result.show) .pb-box,.pb-wrap:has(.pb-result.show) #pbHint{display:none}
+#prizeBox{padding-bottom:calc(18px + var(--safe-b))}
+.pb-result{max-height:calc(100dvh - 140px);overflow:auto}
+.tm-panel .btn,#playTime,#stareBtn,#tmReset{min-height:46px}
+#age{height:40px}
+.cl-groups button,.cl-info-tabs button{min-height:44px}
+#clTabs button{min-height:44px}
+#icGift{min-height:46px}
+body[data-device="desktop"] .pz-hint{font-size:21px;padding:8px 18px}
+@media (orientation:portrait),(max-aspect-ratio:5/4){
+  body[data-device="mobile"][data-mode="clinic"] .cl-vision{top:calc(46% - 84px)}
+  body[data-device="mobile"] #qAns{grid-template-columns:repeat(3,1fr);gap:8px}
+  body[data-device="mobile"] #qAns .btn{font-size:16px;padding:10px 4px}
+  body[data-device="mobile"] #qAns .btn i{font-size:36px}
+  body[data-device="mobile"] .quiz{bottom:auto;max-height:calc(100% - 56px - 26% - 16px);overflow:auto}
+  body[data-device="mobile"][data-mode="clinic"] #toast{top:calc(130px + var(--safe-t))}
+}
+@media (orientation:landscape) and (min-aspect-ratio:5/4){
+  body[data-device="desktop"] .aid{bottom:auto;max-height:calc(100% - 84px);overflow:auto}
+  body[data-device="desktop"].cl-doc .cl-panel{bottom:auto;max-height:calc(100% - 74px)}
+  body[data-device="desktop"][data-mode="clinic"].cl-doc .cl-vision{bottom:auto;top:auto}
+}
